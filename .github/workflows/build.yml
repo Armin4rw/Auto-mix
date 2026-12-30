@@ -2,6 +2,7 @@ name: build-vst3
 on: [push, workflow_dispatch]
 jobs:
   windows:
+    if: ${{ hashFiles('AutoMix-AI-Pro-v0.9.zip') != '' }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
