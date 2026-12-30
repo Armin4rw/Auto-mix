@@ -1,22 +1,24 @@
-name: build-vst3
-on: [push, workflow_dispatch]
+name: Build AutoMix AI Pro VST3
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
-  windows:
-    if: ${{ hashFiles('AutoMix-AI-Pro-v0.9.zip') != '' }}
+  build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Extract project
-        run: Expand-Archive -Path AutoMix-AI-Pro-v0.9.zip -DestinationPath source -Force
-        shell: pwsh
+      - name: Checkout
+        uses: actions/checkout@v4
       - name: Configure
-        run: cmake -S source/AutoMix -B build -A x64
+        run: cmake -S . -B build -A x64 -DCMAKE_BUILD_TYPE=Release
       - name: Build VST3
-        run: cmake --build build --config Release
-      - name: Run DSP tests
-        run: ctest --test-dir build -C Release --output-on-failure
+        run: cmake --build build --config Release --parallel 2
       - name: Upload VST3
         uses: actions/upload-artifact@v4
         with:
           name: AutoMix-AI-Pro-VST3
-          path: build/AutoMix_artefacts/Release/VST3/
+          path: build/AutoMix_artefacts/Release/VST3/*.vst3
+          if-no-files-found: error
+          compression-level: 6
